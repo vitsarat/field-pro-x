@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>FIELD PRO X CENTER - เรดาร์ปฏิบัติการ</title>
+    <title>FIELD PRO X CENTER - เรดาร์</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -18,234 +18,187 @@
             --card-bg: rgba(15, 23, 42, 0.75);
             --text-color: #f8fafc;
             --accent: #3b82f6;
-            --nav-bg: rgba(15, 23, 42, 0.9);
+            --nav-bg: rgba(15, 23, 42, 0.95);
         }
 
-        /* ธีมสว่าง: ขาวสะอาด 100% ไร้สีดำตกค้าง */
         .light-theme {
             --bg-main: #ffffff;
             --card-bg: rgba(255, 255, 255, 0.85);
             --text-color: #0f172a;
             --accent: #2563eb;
-            --nav-bg: rgba(255, 255, 255, 0.95);
+            --nav-bg: rgba(255, 255, 255, 0.98);
         }
 
         html, body { 
-            margin: 0; padding: 0; width: 100%; height: 100dvh;
+            margin: 0; padding: 0; width: 100%; height: 100%;
             font-family: 'Kanit', sans-serif; background: var(--bg-main);
-            color: var(--text-color); overflow: hidden; position: fixed;
-            transition: background 0.5s ease;
+            color: var(--text-color); overflow: hidden;
         }
 
-        #map { position: absolute; inset: 0; z-index: 0; }
-        .light-theme .leaflet-tile { filter: saturate(1.2) contrast(1.05); }
+        /* Container หลักคุมสัดส่วน */
+        .app-container {
+            position: relative;
+            width: 100%;
+            height: 100dvh; /* ใช้ความสูงจริงของมือถือ */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ชั้นที่ 0: แผนที่เต็มจอ */
+        #map { 
+            position: absolute; 
+            inset: 0; 
+            z-index: 0; 
+        }
+
+        /* ชั้นที่ 1: ส่วน Overlay ทั้งหมด */
+        .ui-layer {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            pointer-events: none; /* ให้กดทะลุไปถึงแผนที่ได้ถ้าไม่ได้ทับปุ่ม */
+        }
+
+        /* ชั้นที่ 2: เครื่องมือลอยตัว */
+        .interactive-element { pointer-events: auto; }
 
         .glass { 
-            background: var(--card-bg); backdrop-filter: blur(25px); 
-            -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+            background: var(--card-bg); backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
 
-        /* ปุ่มเครื่องมือแผนที่ */
         .map-tool-btn {
-            width: 52px; height: 52px; background: var(--card-bg);
-            backdrop-filter: blur(15px); border-radius: 18px;
+            width: 50px; height: 50px; border-radius: 16px;
             display: flex; align-items: center; justify-content: center;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: var(--accent); box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
         }
 
-        /* Radar Pulse */
-        .radar-scan {
-            position: absolute; width: 350px; height: 350px; border-radius: 50%;
-            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
-            border: 2px solid var(--accent); opacity: 0;
-            pointer-events: none; z-index: 10;
-        }
-        .scanning { animation: scan-pulse 3s infinite ease-out; }
-        @keyframes scan-pulse {
-            0% { transform: scale(0.1); opacity: 0.9; }
-            100% { transform: scale(3); opacity: 0; }
-        }
-
-        /* การ์ดงานแบบ Swipe */
-        .job-card { min-width: 90%; snap-align: center; }
-
-        /* ตัวเลขระยะทางขนาดใหญ่ยักษ์ */
+        /* ตัวเลขระยะทางใหญ่ยักษ์ */
         .distance-hero {
-            font-size: 5rem; line-height: 1; font-weight: 900;
+            font-size: 5.5rem; line-height: 0.9; font-weight: 900;
             background: linear-gradient(to bottom, var(--accent), #f97316);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 5px 15px rgba(37, 99, 235, 0.2));
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.1));
         }
 
+        /* เมนู Dock ด้านล่าง */
         .floating-dock {
-            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
             width: 92%; max-width: 420px; height: 75px; border-radius: 38px;
             display: flex; justify-content: space-around; align-items: center;
-            z-index: 1000; background: var(--nav-bg); border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--nav-bg); border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
         }
 
-        .nav-item { transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: #64748b; }
-        .nav-active { color: var(--accent); transform: translateY(-10px); }
-
         .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* แก้ไขหน้าแผนที่ธีมสว่าง */
+        .light-theme .leaflet-tile-pane { filter: saturate(1.4) contrast(1.1); }
     </style>
 </head>
 <body>
 
-    <div id="map"></div>
-    <div id="radar-pulse" class="radar-scan" style="display: none;"></div>
+    <div class="app-container">
+        <div id="map"></div>
 
-    <div class="absolute top-44 left-6 z-20 flex flex-col gap-4">
-        <button onclick="zoomIn()" class="map-tool-btn active:scale-90 transition-all shadow-xl"><i data-lucide="plus-square"></i></button>
-        <button onclick="zoomOut()" class="map-tool-btn active:scale-90 transition-all shadow-xl"><i data-lucide="minus-square"></i></button>
-        <button onclick="locateUser()" class="map-tool-btn active:scale-90 transition-all bg-blue-600 !text-white border-none shadow-2xl">
-            <i data-lucide="map-pin"></i>
-        </button>
+        <div class="ui-layer px-5">
+            
+            <header class="pt-12 flex justify-between items-start">
+                <div class="glass px-5 py-3 rounded-[2rem] border-t-4 border-blue-500 interactive-element">
+                    <div class="flex items-center gap-2">
+                        <span id="status-dot" class="w-2.5 h-2.5 bg-slate-500 rounded-full"></span>
+                        <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest">เรดาร์ปฏิบัติการ</p>
+                    </div>
+                    <h1 class="text-lg font-black italic tracking-tighter uppercase">FIELD PRO X CENTER</h1>
+                </div>
+                <button onclick="toggleOnline()" id="onlineBtn" class="glass px-6 py-4 rounded-[2rem] font-black text-xs interactive-element shadow-2xl transition-all active:scale-95 text-slate-500">
+                    ออฟไลน์
+                </button>
+            </header>
+
+            <div class="mt-8 flex flex-col gap-3 interactive-element">
+                <button onclick="zoomIn()" class="map-tool-btn glass"><i data-lucide="plus"></i></button>
+                <button onclick="zoomOut()" class="map-tool-btn glass"><i data-lucide="minus"></i></button>
+                <button onclick="locateUser()" class="map-tool-btn bg-blue-600 text-white border-none shadow-blue-500/40"><i data-lucide="map-pin"></i></button>
+            </div>
+
+            <div class="mt-auto mb-28 flex overflow-x-auto gap-5 no-scrollbar snap-x snap-mandatory interactive-element pb-4">
+                
+                <div class="min-w-[92%] snap-center glass p-7 rounded-[3.5rem] shadow-2xl border-t-8 border-orange-500">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-[10px] font-black uppercase">NISSAN Almera</span>
+                            <h3 class="text-4xl font-black mt-2 tracking-tighter italic">กง 5823</h3>
+                            <p class="text-[11px] text-slate-500 font-bold uppercase mt-1">สัญญา: 34-6451689</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] font-black text-slate-400 uppercase">ห่างจากคุณ</p>
+                            <div class="distance-hero">2.4</div>
+                            <p class="text-xs font-black text-orange-500 -mt-2">กิโลเมตร</p>
+                        </div>
+                    </div>
+                    <div class="bg-blue-500/5 p-4 rounded-3xl my-5 border border-blue-500/10">
+                        <p class="text-[11px] leading-relaxed font-bold italic text-slate-500"><i data-lucide="map-pin" class="w-3 h-3 inline mr-1"></i> 104 หมู่ 3 ต.โนนตาล จ.นครพนม</p>
+                    </div>
+                    <button onclick="requestJob(this)" class="w-full py-5 bg-blue-600 text-white rounded-[2rem] font-black text-sm shadow-xl active:scale-95 transition-all">ขอติดตามงานนี้</button>
+                </div>
+
+                <div class="min-w-[92%] snap-center glass p-7 rounded-[3.5rem] shadow-2xl border-t-8 border-blue-600">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-[10px] font-black uppercase">ISUZU D-Max</span>
+                            <h3 class="text-4xl font-black mt-2 tracking-tighter italic">กข 6680</h3>
+                            <p class="text-[11px] text-slate-500 font-bold uppercase mt-1">สัญญา: 34-6306715</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] font-black text-slate-400 uppercase">ห่างจากคุณ</p>
+                            <div class="distance-hero">5.2</div>
+                            <p class="text-xs font-black text-orange-500 -mt-2">กิโลเมตร</p>
+                        </div>
+                    </div>
+                    <div class="bg-blue-500/5 p-4 rounded-3xl my-5 border border-blue-500/10">
+                        <p class="text-[11px] leading-relaxed font-bold italic text-slate-500"><i data-lucide="map-pin" class="w-3 h-3 inline mr-1"></i> 204 หมู่ 5 ต.ขามเฒ่า อ.เมือง จ.นครพนม</p>
+                    </div>
+                    <button onclick="requestJob(this)" class="w-full py-5 bg-blue-600 text-white rounded-[2rem] font-black text-sm shadow-xl active:scale-95 transition-all">ขอติดตามงานนี้</button>
+                </div>
+
+            </div>
+
+            <nav class="floating-dock glass interactive-element">
+                <a href="RadarView.html" class="flex flex-col items-center text-blue-500">
+                    <i data-lucide="radar" class="w-7 h-7"></i>
+                    <span class="text-[8px] font-black mt-1 uppercase">เรดาร์</span>
+                </a>
+                <a href="TasksView.html" class="flex flex-col items-center text-slate-500">
+                    <i data-lucide="check-circle" class="w-7 h-7"></i>
+                    <span class="text-[8px] font-black mt-1 uppercase">ใบงาน</span>
+                </a>
+                <a href="IncomeView.html" class="flex flex-col items-center text-slate-500">
+                    <i data-lucide="wallet" class="w-7 h-7"></i>
+                    <span class="text-[8px] font-black mt-1 uppercase">รายได้</span>
+                </a>
+                <a href="index.html" class="flex flex-col items-center text-slate-500">
+                    <i data-lucide="user" class="w-7 h-7"></i>
+                    <span class="text-[8px] font-black mt-1 uppercase">โปรไฟล์</span>
+                </a>
+            </nav>
+        </div>
     </div>
 
-    <header class="absolute top-10 left-0 right-0 px-6 z-20 flex justify-between items-start pointer-events-none">
-        <div class="glass px-6 py-4 rounded-[2.5rem] pointer-events-auto border-t-4 border-blue-500 shadow-2xl">
-            <div class="flex items-center gap-2">
-                <span id="status-dot" class="w-2.5 h-2.5 bg-slate-500 rounded-full"></span>
-                <p class="text-[10px] font-black text-blue-500 uppercase tracking-[0.2em]">เรดาร์ปฏิบัติการ</p>
-            </div>
-            <h1 class="text-xl font-black italic tracking-tighter text-inherit uppercase">FIELD PRO X CENTER</h1>
-        </div>
-        
-        <button onclick="toggleOnline()" id="onlineBtn" class="glass px-7 py-5 rounded-[2.5rem] font-black text-xs pointer-events-auto transition-all active:scale-95 shadow-2xl border-2 border-slate-700 text-slate-500 bg-slate-800/95">
-            ออฟไลน์
-        </button>
-    </header>
-
-    <section id="job-container" class="absolute bottom-32 left-0 right-0 z-20 overflow-x-auto flex px-6 gap-6 no-scrollbar snap-x snap-mandatory pb-8">
-        
-        <div class="job-card glass p-8 rounded-[3.5rem] shadow-2xl border-t-8 border-orange-500 relative overflow-hidden">
-            <div class="flex justify-between items-start mb-2">
-                <div>
-                    <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-[10px] font-black uppercase">NISSAN Almera (ขาว)</span>
-                    <h3 class="text-3xl font-black mt-2 tracking-tighter italic">กง 5823</h3>
-                    <p class="text-[11px] text-slate-500 font-bold uppercase tracking-widest mt-1">สัญญา: 34-6451689</p>
-                </div>
-                <div class="text-right">
-                    <p class="text-[10px] font-black text-slate-400 uppercase leading-none">ห่างจากคุณ</p>
-                    <div class="distance-hero">2.4</div>
-                    <p class="text-sm font-black text-orange-500 -mt-2 uppercase tracking-tighter">กิโลเมตร</p>
-                </div>
-            </div>
-            <div class="bg-blue-500/5 p-4 rounded-3xl mb-6 border border-blue-500/10 flex items-start gap-3">
-                <i data-lucide="map-pin" class="text-blue-500 w-5 h-5 shrink-0 mt-1"></i>
-                <p class="text-[11px] leading-relaxed font-bold italic text-slate-500">104 หมู่ 3 ต.โนนตาล อ.ท่าอุเทน จ.นครพนม</p>
-            </div>
-            <button onclick="requestJob(this)" class="w-full py-5 bg-blue-600 text-white rounded-[2.5rem] font-black text-sm shadow-xl shadow-blue-500/30 active:scale-95 transition-all">ขอติดตามงานนี้</button>
-        </div>
-
-        <div class="job-card glass p-8 rounded-[3.5rem] shadow-2xl border-t-8 border-blue-600 relative overflow-hidden">
-            <div class="flex justify-between items-start mb-2">
-                <div>
-                    <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-[10px] font-black uppercase">NISSAN Almera (เทา)</span>
-                    <h3 class="text-3xl font-black mt-2 tracking-tighter italic">กค 2316</h3>
-                    <p class="text-[11px] text-slate-500 font-bold uppercase tracking-widest mt-1">สัญญา: 34-6450324</p>
-                </div>
-                <div class="text-right">
-                    <p class="text-[10px] font-black text-slate-400 uppercase leading-none">ห่างจากคุณ</p>
-                    <div class="distance-hero">4.8</div>
-                    <p class="text-sm font-black text-orange-500 -mt-2 uppercase tracking-tighter">กิโลเมตร</p>
-                </div>
-            </div>
-            <div class="bg-blue-500/5 p-4 rounded-3xl mb-6 border border-blue-500/10 flex items-start gap-3">
-                <i data-lucide="map-pin" class="text-blue-500 w-5 h-5 shrink-0 mt-1"></i>
-                <p class="text-[11px] leading-relaxed font-bold italic text-slate-500">139 หมู่ที่ 2 ต.เฝ้าไร่ อ.โพนพิสัย จ.หนองคาย</p>
-            </div>
-            <button onclick="requestJob(this)" class="w-full py-5 bg-blue-600 text-white rounded-[2.5rem] font-black text-sm shadow-xl shadow-blue-500/30 active:scale-95 transition-all">ขอติดตามงานนี้</button>
-        </div>
-
-        <div class="job-card glass p-8 rounded-[3.5rem] shadow-2xl border-t-8 border-slate-600 relative overflow-hidden">
-            <div class="flex justify-between items-start mb-2">
-                <div>
-                    <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-[10px] font-black uppercase">ISUZU D-Max (ดำ)</span>
-                    <h3 class="text-3xl font-black mt-2 tracking-tighter italic">กข 6680</h3>
-                    <p class="text-[11px] text-slate-500 font-bold uppercase tracking-widest mt-1">สัญญา: 34-6306715</p>
-                </div>
-                <div class="text-right">
-                    <p class="text-[10px] font-black text-slate-400 uppercase leading-none">ห่างจากคุณ</p>
-                    <div class="distance-hero">6.2</div>
-                    <p class="text-sm font-black text-orange-500 -mt-2 uppercase tracking-tighter">กิโลเมตร</p>
-                </div>
-            </div>
-            <div class="bg-blue-500/5 p-4 rounded-3xl mb-6 border border-blue-500/10 flex items-start gap-3">
-                <i data-lucide="map-pin" class="text-blue-500 w-5 h-5 shrink-0 mt-1"></i>
-                <p class="text-[11px] leading-relaxed font-bold italic text-slate-500">204 หมู่ 5 ต.ขามเฒ่า อ.เมือง จ.นครพนม</p>
-            </div>
-            <button onclick="requestJob(this)" class="w-full py-5 bg-blue-600 text-white rounded-[2.5rem] font-black text-sm shadow-xl shadow-blue-500/30 active:scale-95 transition-all">ขอติดตามงานนี้</button>
-        </div>
-
-        <div class="job-card glass p-8 rounded-[3.5rem] shadow-2xl border-t-8 border-green-500 relative overflow-hidden">
-            <div class="flex justify-between items-start mb-2">
-                <div>
-                    <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-[10px] font-black uppercase">HONDA BRIO AMAZE</span>
-                    <h3 class="text-3xl font-black mt-2 tracking-tighter italic">กจ 5464</h3>
-                    <p class="text-[11px] text-slate-500 font-bold uppercase tracking-widest mt-1">สัญญา: 34-5808814</p>
-                </div>
-                <div class="text-right">
-                    <p class="text-[10px] font-black text-slate-400 uppercase leading-none">ห่างจากคุณ</p>
-                    <div class="distance-hero">12.5</div>
-                    <p class="text-sm font-black text-orange-500 -mt-2 uppercase tracking-tighter">กิโลเมตร</p>
-                </div>
-            </div>
-            <div class="bg-blue-500/5 p-4 rounded-3xl mb-6 border border-blue-500/10 flex items-start gap-3">
-                <i data-lucide="map-pin" class="text-blue-500 w-5 h-5 shrink-0 mt-1"></i>
-                <p class="text-[11px] leading-relaxed font-bold italic text-slate-500">469/2 หมู่ 1 ต.บึงกาฬ จ.บึงกาฬ</p>
-            </div>
-            <button onclick="requestJob(this)" class="w-full py-5 bg-blue-600 text-white rounded-[2.5rem] font-black text-sm shadow-xl shadow-blue-500/30 active:scale-95 transition-all">ขอติดตามงานนี้</button>
-        </div>
-    </section>
-
-    <nav class="floating-dock glass">
-        <a href="RadarView.html" class="nav-item nav-active flex flex-col items-center">
-            <i data-lucide="radar" class="w-7 h-7"></i>
-            <span class="text-[8px] font-black mt-1 uppercase tracking-widest">เรดาร์</span>
-        </a>
-        <a href="TasksView.html" class="nav-item flex flex-col items-center">
-            <i data-lucide="check-circle" class="w-7 h-7"></i>
-            <span class="text-[8px] font-black mt-1 uppercase tracking-widest">ใบงาน</span>
-        </a>
-        <a href="IncomeView.html" class="nav-item flex flex-col items-center">
-            <i data-lucide="wallet" class="w-7 h-7"></i>
-            <span class="text-[8px] font-black mt-1 uppercase tracking-widest">รายได้</span>
-        </a>
-        <a href="index.html" class="nav-item flex flex-col items-center">
-            <i data-lucide="user" class="w-7 h-7"></i>
-            <span class="text-[8px] font-black mt-1 uppercase tracking-widest">โปรไฟล์</span>
-        </a>
-    </nav>
-
     <script>
-        // --- พิกัดศูนย์กลาง (อุดรธานี) ---
+        // --- แผนที่ ---
         let userLoc = [17.4065, 102.7985]; 
         const map = L.map('map', { zoomControl: false, attributionControl: false }).setView(userLoc, 13);
-        
         const tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
 
         const userMarker = L.marker(userLoc, { 
-            icon: L.divIcon({ className: '', html: `<div class="w-6 h-6 bg-blue-600 rounded-full border-4 border-white shadow-[0_0_25px_#3b82f6] animate-pulse"></div>` }) 
+            icon: L.divIcon({ className: '', html: `<div class="w-6 h-6 bg-blue-600 rounded-full border-4 border-white shadow-[0_0_20px_#3b82f6] animate-pulse"></div>` }) 
         }).addTo(map);
 
-        // --- Mock Targets จากข้อมูล CSV จริงของพี่ ---
-        const csvTargets = [
-            { pos: [17.5398, 104.6355], clr: '#f97316' }, // นครพนม
-            { pos: [18.0156, 103.3122], clr: '#3b82f6' }, // หนองคาย
-            { pos: [17.2366, 104.7948], clr: '#64748b' }, // นครพนม 2
-            { pos: [18.3580, 103.6537], clr: '#22c55e' }  // บึงกาฬ
-        ];
-
-        csvTargets.forEach(t => {
-            L.marker(t.pos, { icon: L.divIcon({ html: `<div class="w-4 h-4 rounded-full border-2 border-white shadow-xl" style="background:${t.clr}"></div>` }) }).addTo(map);
-        });
-
-        // --- GPS Tools ---
+        // --- ระบบ GPS ---
         function zoomIn() { map.zoomIn(); }
         function zoomOut() { map.zoomOut(); }
         function locateUser() {
@@ -254,37 +207,28 @@
                 const newPos = [pos.coords.latitude, pos.coords.longitude];
                 userMarker.setLatLng(newPos);
                 map.flyTo(newPos, 16);
-            }, () => alert("กรุณาเปิด GPS บนอุปกรณ์ของคุณ"));
+            }, () => alert("กรุณาเปิด GPS"));
         }
 
-        // --- Online Logic ---
+        // --- ระบบ Online ---
         let isOnline = localStorage.getItem('isOnline') === 'true';
         const onlineBtn = document.getElementById('onlineBtn');
-        const radarPulse = document.getElementById('radar-pulse');
         const statusDot = document.getElementById('status-dot');
 
-        function updateOnlineStatus() {
+        function updateOnlineUI() {
             if (isOnline) {
                 onlineBtn.innerText = 'ออนไลน์';
-                onlineBtn.className = 'glass px-7 py-5 rounded-[2.5rem] font-black text-xs pointer-events-auto transition-all bg-green-600 text-white shadow-[0_0_35px_rgba(34,197,94,0.4)] border-2 border-green-400 animate-pulse';
-                radarPulse.style.display = 'block';
-                radarPulse.classList.add('scanning');
+                onlineBtn.className = 'glass px-6 py-4 rounded-[2rem] font-black text-xs interactive-element transition-all bg-green-600 text-white border-2 border-green-400 animate-pulse';
                 statusDot.className = 'w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse';
             } else {
                 onlineBtn.innerText = 'ออฟไลน์';
-                onlineBtn.className = 'glass px-7 py-5 rounded-[2.5rem] font-black text-xs pointer-events-auto transition-all bg-slate-800 text-slate-500 border-2 border-slate-700';
-                radarPulse.style.display = 'none';
+                onlineBtn.className = 'glass px-6 py-4 rounded-[2rem] font-black text-xs interactive-element transition-all bg-slate-800 text-slate-500 border-2 border-slate-700';
                 statusDot.className = 'w-2.5 h-2.5 bg-slate-500 rounded-full';
             }
         }
+        function toggleOnline() { isOnline = !isOnline; localStorage.setItem('isOnline', isOnline); updateOnlineUI(); }
 
-        function toggleOnline() {
-            isOnline = !isOnline;
-            localStorage.setItem('isOnline', isOnline);
-            updateOnlineStatus();
-        }
-
-        // --- Theme Sync ---
+        // --- ธีม ---
         function checkTheme() {
             if (localStorage.getItem('theme') === 'light') {
                 document.body.classList.add('light-theme');
@@ -293,27 +237,16 @@
         }
 
         function requestJob(btn) {
-            if (!isOnline) return alert('กรุณาเปิดระบบ "ออนไลน์" ก่อนรับงาน!');
-            btn.innerText = 'กำลังส่งคำขอสิทธิ์...';
-            btn.className = 'w-full py-5 bg-slate-700 text-slate-400 rounded-[2.5rem] font-black text-sm pointer-events-none';
+            if (!isOnline) return alert('กรุณา "ออนไลน์" ก่อนรับงาน!');
+            btn.innerText = 'ส่งคำขอแล้ว...';
+            btn.className = 'w-full py-5 bg-slate-700 text-slate-400 rounded-[2rem] font-black text-sm pointer-events-none';
             setTimeout(() => {
-                alert('ส่งเรื่องให้แอดมินเรียบร้อย! โปรดตรวจสอบที่เมนู "ใบงาน"');
+                alert('ส่งข้อมูลให้ส่วนกลางเรียบร้อย!');
                 localStorage.setItem('hasJob', 'true');
-            }, 1200);
+            }, 1000);
         }
 
-        window.onload = () => {
-            checkTheme();
-            updateOnlineStatus();
-            lucide.createIcons();
-            map.on('move', () => {
-                if (isOnline) {
-                    const point = map.latLngToContainerPoint(userMarker.getLatLng());
-                    radarPulse.style.left = point.x + 'px';
-                    radarPulse.style.top = point.y + 'px';
-                }
-            });
-        };
+        window.onload = () => { checkTheme(); updateOnlineUI(); lucide.createIcons(); };
     </script>
 </body>
 </html>
