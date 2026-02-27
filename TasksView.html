@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Tasks View</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;700;900&display=swap');
+        body { font-family: 'Kanit', sans-serif; background-color: #0B1120; color: white; margin: 0; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+    <div class="flex-1 p-5 overflow-y-auto space-y-6 pb-28">
+        <h2 class="text-2xl font-black">งานในมือ</h2>
+        <div id="jobList">
+            </div>
+    </div>
+
+    <nav id="nav" class="fixed bottom-0 left-0 right-0 glass p-4 pb-10 flex justify-around items-end z-[100] border-t border-white/5"></nav>
+
+    <script>
+        const jobList = document.getElementById('jobList');
+        const hasJob = localStorage.getItem('hasJob') === 'true';
+
+        if (hasJob) {
+            jobList.innerHTML = `
+                <div class="glass p-6 rounded-[2.5rem] relative overflow-hidden border-l-4 border-blue-600">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="bg-white text-slate-900 px-2 py-0.5 rounded text-[10px] font-black">กง5823</span>
+                            <h3 class="text-xl font-black mt-1">NISSAN ALMERA</h3>
+                            <p class="text-[10px] text-slate-500 font-bold uppercase">สัญญา: 34-6451689</p>
+                        </div>
+                        <span class="bg-blue-500/10 text-blue-500 px-3 py-1 rounded-full text-[9px] font-black uppercase">อนุมัติแล้ว</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <div class="bg-slate-900/50 p-3 rounded-2xl"><p class="text-[9px] text-slate-500 font-bold uppercase">งวดค้าง</p><p class="text-sm font-black text-orange-500">4 งวด</p></div>
+                        <div class="bg-slate-900/50 p-3 rounded-2xl"><p className="text-[9px] text-slate-500 font-bold uppercase">ค่างวด</p><p className="text-sm font-black">2,047 ฿</p></div>
+                    </div>
+                    <div class="flex gap-3">
+                        <button class="flex-1 py-4 bg-blue-600 rounded-2xl text-xs font-black">MAPS</button>
+                        <button class="flex-1 glass rounded-2xl text-xs font-black">SHARE</button>
+                    </div>
+                </div>
+            `;
+        } else {
+            jobList.innerHTML = `<div class="text-center py-20 text-slate-500 font-bold">ไม่มีงานที่กำลังดำเนินการ</div>`;
+        }
+
+        const activePage = 'tasks';
+        const nav = document.getElementById('nav');
+        const menu = [ { id: 'radar', icon: 'radar', label: 'RADAR', link: 'RadarView.html' }, { id: 'tasks', icon: 'check-circle', label: 'TASKS', link: 'TasksView.html' }, { id: 'income', icon: 'wallet', label: 'INCOME', link: 'IncomeView.html' }, { id: 'profile', icon: 'user', label: 'PROFILE', link: 'index.html' } ];
+        nav.innerHTML = menu.map(m => `<a href="${m.link}" class="flex flex-col items-center gap-1"><div class="p-3 rounded-2xl ${activePage === m.id ? 'bg-blue-600 text-white shadow-lg scale-110' : 'text-slate-500'}"><i data-lucide="${m.icon}" class="w-5 h-5"></i></div><span class="text-[8px] font-black ${activePage === m.id ? 'text-blue-500' : 'text-slate-500'}">${m.label}</span></a>`).join('');
+        lucide.createIcons();
+    </script>
+</body>
+</html>
